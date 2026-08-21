@@ -10,10 +10,7 @@ def main(page: ft.Page):
 
     contenido = ft.Column(
         controls=[
-            ft.Icon(
-                name=ft.Icons.MOVIE,
-                size=80,
-            ),
+            ft.Icon(ft.Icons.MOVIE,size=80,),
             ft.Text(
                 "Bienvenido al Sistema de Películas",
                 size=30,
@@ -30,7 +27,5 @@ def main(page: ft.Page):
         alignment=ft.MainAxisAlignment.CENTER,
         expand=True,
     )
-
     page.add(contenido)
-
-ft.app(target=main)
+ft.run(main)
