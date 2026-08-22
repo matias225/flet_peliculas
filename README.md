@@ -11,3 +11,16 @@
 ## 4. Probar la conexión con la base de datos
 
 `python database.py`
+
+## 5. Ejecutar las migraciones
+
+`python migrate.py`
+
+## 6. Insertar valores de prueba
+
+`USE flet_peliculas_db;`
+
+`INSERT INTO peliculas (titulo, director, puntuacion) VALUES ('Matrix', 'Lana y Lilly Wachowski', 9), ('Inception', 'Christopher Nolan', 9), ('Jurassic Park', 'Steven Spielberg', 8);`
+
+Verificarlos con: `SELECT * FROM peliculas;`
+

@@ -1,5 +1,10 @@
 import flet as ft
 
+from components.navbar import crear_navbar
+from services.pelicula_service import obtener_por_id
+from views.agregar_view import mostrar_agregar
+from views.home_view import mostrar_home
+
 def main(page: ft.Page):
     page.title = "🎞️ Flet Películas"
     page.theme_mode = ft.ThemeMode.DARK
@@ -8,24 +13,48 @@ def main(page: ft.Page):
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
     page.vertical_alignment = ft.MainAxisAlignment.CENTER
 
-    contenido = ft.Column(
+    contenido = ft.Container(expand=True)
+
+    def navegar(ruta):
+        contenido.content = None
+
+        if ruta == "home":
+            mostrar_home(contenido, editar)
+        elif ruta == "agregar":
+            mostrar_agregar(
+                page,
+                contenido,
+                lambda: navegar("home"),
+            )
+
+        page.update()
+
+    def editar(id_pelicula):
+        pelicula = obtener_por_id(id_pelicula)
+
+        if pelicula is None:
+            return
+
+        mostrar_agregar(
+            page,
+            contenido,
+            lambda: navegar("home"),
+            pelicula,
+        )
+
+        page.update()
+
+    navbar = crear_navbar(navegar)
+
+    layout = ft.Column(
         controls=[
-            ft.Icon(ft.Icons.MOVIE,size=80,),
-            ft.Text(
-                "Bienvenido al Sistema de Películas",
-                size=30,
-                weight=ft.FontWeight.BOLD,
-                text_align=ft.TextAlign.CENTER,
-            ),
-            ft.Text(
-                "Tu primera app CRUD con Flet y MySQL",
-                size=18,
-                text_align=ft.TextAlign.CENTER,
-            ),
+            navbar,
+            contenido,
         ],
-        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-        alignment=ft.MainAxisAlignment.CENTER,
         expand=True,
     )
-    page.add(contenido)
+
+    page.add(layout)
+    navegar("home")
+
 ft.run(main)

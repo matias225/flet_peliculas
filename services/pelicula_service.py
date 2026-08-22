@@ -1,0 +1,42 @@
+from sqlalchemy import select
+
+from database import Session
+from models.pelicula import Pelicula
+
+def obtener_todos():
+    with Session() as session:
+        peliculas = session.scalars(select(Pelicula).order_by(Pelicula.id)).all()
+
+        return peliculas
+
+def obtener_por_id(id_pelicula):
+    with Session() as session:
+        return session.get(Pelicula, id_pelicula)
+
+def crear_pelicula(titulo, director, puntuacion):
+    with Session() as session:
+        pelicula = Pelicula(
+            titulo=titulo,
+            director=director,
+            puntuacion=puntuacion,
+        )
+
+        session.add(pelicula)
+        session.commit()
+
+        return pelicula
+
+def actualizar_pelicula(id_pelicula, titulo, director, puntuacion):
+    with Session() as session:
+        pelicula = session.get(Pelicula, id_pelicula)
+
+        if pelicula is None:
+            return None
+
+        pelicula.titulo = titulo
+        pelicula.director = director
+        pelicula.puntuacion = puntuacion
+
+        session.commit()
+
+        return pelicula
