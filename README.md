@@ -24,3 +24,6 @@
 
 Verificarlos con: `SELECT * FROM peliculas;`
 
+## 7. Correr la aplicación
+
+`python app.py` o `flet app.py`
