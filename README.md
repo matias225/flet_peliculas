@@ -12,9 +12,9 @@
 
 `python database.py`
 
-## 5. Ejecutar las migraciones
+## 5. Crear la tabla con alembic
 
-`python migrate.py`
+`alembic upgrade head`
 
 ## 6. Insertar valores de prueba
 

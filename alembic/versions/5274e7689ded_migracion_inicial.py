@@ -1,8 +1,8 @@
-"""crear peliculas
+"""migracion_inicial
 
-Revision ID: 6a867ebc46b4
+Revision ID: 5274e7689ded
 Revises: 
-Create Date: 2026-08-22 01:42:37.581851
+Create Date: 2026-08-22 07:28:04.994350
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '6a867ebc46b4'
+revision: str = '5274e7689ded'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
