@@ -29,19 +29,59 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
 
     mensaje = ft.Text(size=16)
 
+    boton_guardar = ft.Button(
+        "Guardar cambios" if modo_editar else "Guardar",
+        icon=ft.Icons.SAVE, disabled=True,
+    )
+
+    def validar_formulario(e=None):
+        titulo_valido = bool(titulo.value.strip())
+        director_valido = bool(director.value.strip())
+
+        puntuacion_valida = False
+
+        if puntuacion.value.strip():
+            try:
+                puntuacion_numero = int(puntuacion.value)
+
+                if 1 <= puntuacion_numero <= 10:
+                    puntuacion_valida = True
+            except ValueError:
+                puntuacion_valida = False
+
+        boton_guardar.disabled = not (
+            titulo_valido
+            and director_valido
+            and puntuacion_valida
+        )
+
+        if e is not None:
+            page.update()
+
+    titulo.on_change = validar_formulario
+    director.on_change = validar_formulario
+    puntuacion.on_change = validar_formulario
+
     def guardar(e):
+        boton_guardar.disabled = True
+        mensaje.value = "Guardando..."
+        page.update()
+
         if not titulo.value.strip():
             mensaje.value = "⚠️ El título es obligatorio."
+            boton_guardar.disabled = False
             page.update()
             return
 
         if not director.value.strip():
             mensaje.value = "⚠️ El director es obligatorio."
+            boton_guardar.disabled = False
             page.update()
             return
 
         if not puntuacion.value.strip():
             mensaje.value = "⚠️ La puntuación es obligatoria."
+            boton_guardar.disabled = False
             page.update()
             return
 
@@ -49,59 +89,63 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
             puntuacion_numero = int(puntuacion.value)
         except ValueError:
             mensaje.value = "⚠️ La puntuación debe ser un número entero."
+            boton_guardar.disabled = False
             page.update()
             return
 
         if puntuacion_numero < 1 or puntuacion_numero > 10:
             mensaje.value = "⚠️ La puntuación debe estar entre 1 y 10."
+            boton_guardar.disabled = False
             page.update()
             return
 
         if modo_editar:
-            actualizar_pelicula(
+            resultado = actualizar_pelicula(
                 pelicula.id,
                 titulo.value.strip(),
                 director.value.strip(),
                 puntuacion_numero,
             )
         else:
-            crear_pelicula(
+            resultado = crear_pelicula(
                 titulo.value.strip(),
                 director.value.strip(),
                 puntuacion_numero,
             )
 
-        volver()
+        if resultado is None:
+            mensaje.value = "❌ No se pudo guardar la película."
+            boton_guardar.disabled = False
+            page.update()
+            return
+
+        if modo_editar:
+            volver("Película actualizada correctamente.")
+        else:
+            volver("Película guardada correctamente.")
+
+    boton_guardar.on_click = guardar
 
     def cancelar(e):
         volver()
 
+    boton_cancelar = ft.OutlinedButton(
+        "Cancelar",
+        icon=ft.Icons.CANCEL,
+        on_click=cancelar,
+    )
+
     botones = ft.Row(
-        controls=[
-            ft.ElevatedButton(
-                "Guardar cambios" if modo_editar else "Guardar",
-                icon=ft.Icons.SAVE,
-                on_click=guardar,
-            ),
-            ft.OutlinedButton(
-                "Cancelar",
-                icon=ft.Icons.CANCEL,
-                on_click=cancelar,
-            ),
-        ],
+        controls=[boton_guardar, boton_cancelar],
         alignment=ft.MainAxisAlignment.CENTER,
     )
 
     formulario = ft.Column(
         controls=[
-            ft.Icon(
-                ft.Icons.EDIT if modo_editar else ft.Icons.MOVIE,
-                size=70,
-            ),
+            ft.Icon(ft.Icons.EDIT if modo_editar else ft.Icons.MOVIE, size=70),
             ft.Text(
                 "Editar Película" if modo_editar else "Agregar Película",
-                size=30,
-                weight=ft.FontWeight.BOLD,
+                size=30, weight=ft.FontWeight.BOLD,
             ),
             titulo,
             director,
@@ -116,3 +160,5 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
     )
 
     contenedor.content = formulario
+
+    validar_formulario()

@@ -2,12 +2,27 @@ import flet as ft
 
 from services.pelicula_service import obtener_todos
 
-def crear_contenido_home(editar):
+def crear_contenido_home(editar, eliminar):
     peliculas = obtener_todos()
 
     filas = []
 
     for pelicula in peliculas:
+        acciones = ft.Row(
+            controls=[
+                ft.IconButton(
+                    icon=ft.Icons.EDIT,
+                    tooltip="Editar",
+                    on_click=lambda e, id_pelicula=pelicula.id: editar(id_pelicula),
+                ),
+                ft.IconButton(
+                    icon=ft.Icons.DELETE,
+                    tooltip="Eliminar",
+                    on_click=lambda e, id_pelicula=pelicula.id: eliminar(id_pelicula),
+                ),
+            ],
+        )
+
         filas.append(
             ft.DataRow(
                 cells=[
@@ -15,12 +30,7 @@ def crear_contenido_home(editar):
                     ft.DataCell(ft.Text(pelicula.titulo)),
                     ft.DataCell(ft.Text(pelicula.director)),
                     ft.DataCell(ft.Text(str(pelicula.puntuacion))),
-                    ft.DataCell(ft.IconButton(
-                            icon=ft.Icons.EDIT,
-                            tooltip="Editar",
-                            on_click=lambda e, id_pelicula=pelicula.id: editar(id_pelicula),
-                        )
-                    ),
+                    ft.DataCell(acciones),
                 ]
             )
         )
@@ -61,5 +71,5 @@ def crear_contenido_home(editar):
         scroll=ft.ScrollMode.AUTO,
     )
 
-def mostrar_home(contenedor, editar):
-    contenedor.content = crear_contenido_home(editar)
+def mostrar_home(contenedor, editar, eliminar):
+    contenedor.content = crear_contenido_home(editar, eliminar)

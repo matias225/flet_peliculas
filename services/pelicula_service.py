@@ -14,29 +14,52 @@ def obtener_por_id(id_pelicula):
         return session.get(Pelicula, id_pelicula)
 
 def crear_pelicula(titulo, director, puntuacion):
-    with Session() as session:
-        pelicula = Pelicula(
-            titulo=titulo,
-            director=director,
-            puntuacion=puntuacion,
-        )
+    try:
+        with Session() as session:
+            pelicula = Pelicula(
+                titulo=titulo,
+                director=director,
+                puntuacion=puntuacion,
+            )
 
-        session.add(pelicula)
-        session.commit()
+            session.add(pelicula)
+            session.commit()
 
-        return pelicula
+            return pelicula
+
+    except Exception:
+        return None
 
 def actualizar_pelicula(id_pelicula, titulo, director, puntuacion):
-    with Session() as session:
-        pelicula = session.get(Pelicula, id_pelicula)
+    try:
+        with Session() as session:
+            pelicula = session.get(Pelicula, id_pelicula)
 
-        if pelicula is None:
-            return None
+            if pelicula is None:
+                return None
 
-        pelicula.titulo = titulo
-        pelicula.director = director
-        pelicula.puntuacion = puntuacion
+            pelicula.titulo = titulo
+            pelicula.director = director
+            pelicula.puntuacion = puntuacion
 
-        session.commit()
+            session.commit()
 
-        return pelicula
+            return pelicula
+    except Exception:
+        return None
+
+def eliminar_pelicula(id_pelicula):
+    try:
+        with Session() as session:
+            pelicula = session.get(Pelicula, id_pelicula)
+
+            if pelicula is None:
+                return False
+
+            session.delete(pelicula)
+            session.commit()
+
+            return True
+
+    except Exception:
+        return None
