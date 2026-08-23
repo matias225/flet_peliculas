@@ -9,6 +9,16 @@ def obtener_todos():
 
         return peliculas
 
+def buscar_por_titulo(texto):
+    with Session() as session:
+        peliculas = session.scalars(
+            select(Pelicula)
+            .where(Pelicula.titulo.ilike(f"%{texto}%"))
+            .order_by(Pelicula.id)
+        ).all()
+
+        return peliculas
+
 def obtener_por_id(id_pelicula):
     with Session() as session:
         return session.get(Pelicula, id_pelicula)

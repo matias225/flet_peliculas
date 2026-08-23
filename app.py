@@ -1,9 +1,13 @@
 import flet as ft
 
 from components.navbar import crear_navbar
-from services.pelicula_service import eliminar_pelicula, obtener_por_id
+from services.pelicula_service import (
+    eliminar_pelicula,
+    obtener_por_id,
+)
 from views.agregar_view import mostrar_agregar
 from views.home_view import mostrar_home
+
 
 def main(page: ft.Page):
     page.title = "🎞️ Flet Películas"
@@ -13,7 +17,9 @@ def main(page: ft.Page):
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
     page.vertical_alignment = ft.MainAxisAlignment.CENTER
 
-    contenido = ft.Container(expand=True)
+    contenido = ft.Container(
+        expand=True,
+    )
 
     def cerrar_dialogo(dialogo):
         dialogo.open = False
@@ -24,7 +30,12 @@ def main(page: ft.Page):
             modal=True,
             title=ft.Text(titulo),
             content=ft.Text(mensaje),
-            actions=[ft.TextButton("Aceptar",on_click=lambda e: cerrar_dialogo(dialogo))]
+            actions=[
+                ft.TextButton(
+                    "Aceptar",
+                    on_click=lambda e: cerrar_dialogo(dialogo),
+                ),
+            ],
         )
 
         page.show_dialog(dialogo)
@@ -33,9 +44,20 @@ def main(page: ft.Page):
         contenido.content = None
 
         if ruta == "home":
-            mostrar_home(contenido, editar, eliminar)
+            mostrar_home(
+                page,
+                contenido,
+                editar,
+                eliminar,
+                actualizar,
+            )
+
             if mensaje:
-                mostrar_mensaje("Operación realizada", mensaje)
+                mostrar_mensaje(
+                    "Operación realizada",
+                    mensaje,
+                )
+
         elif ruta == "agregar":
             mostrar_agregar(
                 page,
@@ -64,6 +86,9 @@ def main(page: ft.Page):
 
         page.update()
 
+    def actualizar():
+        navegar("home")
+
     def eliminar(id_pelicula):
         pelicula = obtener_por_id(id_pelicula)
 
@@ -79,6 +104,7 @@ def main(page: ft.Page):
 
         def confirmar(e):
             resultado = eliminar_pelicula(id_pelicula)
+
             cerrar_dialogo(dialogo)
 
             if resultado:
@@ -128,6 +154,8 @@ def main(page: ft.Page):
     )
 
     page.add(layout)
+
     navegar("home")
+
 
 ft.run(main)
