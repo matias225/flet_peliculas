@@ -2,26 +2,69 @@ from sqlalchemy import select
 
 from database import Session
 from models.pelicula import Pelicula
+from utils.resultado import Resultado
+
+from utils.mensajes import (
+    ERROR_ACTUALIZAR_PELICULA,
+    ERROR_BUSCAR_PELICULAS,
+    ERROR_CARGAR_PELICULAS,
+    ERROR_ELIMINAR_PELICULA,
+    ERROR_GUARDAR_PELICULA,
+    ERROR_OBTENER_PELICULA,
+    ERROR_PELICULA_NO_ENCONTRADA,
+    EXITO_ACTUALIZAR_PELICULA,
+    EXITO_ELIMINAR_PELICULA,
+    EXITO_GUARDAR_PELICULA,
+)
 
 def obtener_todos():
-    with Session() as session:
-        peliculas = session.scalars(select(Pelicula).order_by(Pelicula.id)).all()
+    try:
+        with Session() as session:
+            peliculas = session.scalars(select(Pelicula).order_by(Pelicula.id)).all()
 
-        return peliculas
+            return Resultado(True, datos=peliculas)
+
+    except Exception:
+        return Resultado(False, ERROR_CARGAR_PELICULAS)
 
 def buscar_por_titulo(texto):
-    with Session() as session:
-        peliculas = session.scalars(
-            select(Pelicula)
-            .where(Pelicula.titulo.ilike(f"%{texto}%"))
-            .order_by(Pelicula.id)
-        ).all()
+    try:
+        with Session() as session:
+            peliculas = session.scalars(
+                select(Pelicula)
+                .where(Pelicula.titulo.ilike(f"%{texto}%"))
+                .order_by(Pelicula.id)
+            ).all()
 
-        return peliculas
+            return Resultado(
+                True,
+                datos=peliculas,
+            )
+
+    except Exception:
+        return Resultado(
+            False,
+            ERROR_BUSCAR_PELICULAS,
+        )
 
 def obtener_por_id(id_pelicula):
-    with Session() as session:
-        return session.get(Pelicula, id_pelicula)
+    try:
+        with Session() as session:
+            pelicula = session.get(Pelicula, id_pelicula)
+
+            if pelicula is None:
+                return Resultado(
+                    False,
+                    ERROR_PELICULA_NO_ENCONTRADA
+                )
+
+            return Resultado(True, datos=pelicula)
+
+    except Exception:
+        return Resultado(
+            False,
+            ERROR_OBTENER_PELICULA,
+        )
 
 def crear_pelicula(titulo, director, puntuacion):
     try:
@@ -35,10 +78,18 @@ def crear_pelicula(titulo, director, puntuacion):
             session.add(pelicula)
             session.commit()
 
-            return pelicula
+            return Resultado(
+                True,
+                EXITO_GUARDAR_PELICULA,
+                pelicula,
+            )
 
     except Exception:
-        return None
+        return Resultado(
+            False,
+            ERROR_GUARDAR_PELICULA,
+        )
+
 
 def actualizar_pelicula(id_pelicula, titulo, director, puntuacion):
     try:
@@ -46,7 +97,10 @@ def actualizar_pelicula(id_pelicula, titulo, director, puntuacion):
             pelicula = session.get(Pelicula, id_pelicula)
 
             if pelicula is None:
-                return None
+                return Resultado(
+                    False,
+                    ERROR_PELICULA_NO_ENCONTRADA,
+                )
 
             pelicula.titulo = titulo
             pelicula.director = director
@@ -54,9 +108,17 @@ def actualizar_pelicula(id_pelicula, titulo, director, puntuacion):
 
             session.commit()
 
-            return pelicula
+            return Resultado(
+                True,
+                EXITO_ACTUALIZAR_PELICULA,
+                pelicula,
+            )
+
     except Exception:
-        return None
+        return Resultado(
+            False,
+            ERROR_ACTUALIZAR_PELICULA,
+        )
 
 def eliminar_pelicula(id_pelicula):
     try:
@@ -64,12 +126,21 @@ def eliminar_pelicula(id_pelicula):
             pelicula = session.get(Pelicula, id_pelicula)
 
             if pelicula is None:
-                return False
+                return Resultado(
+                    False,
+                    ERROR_PELICULA_NO_ENCONTRADA,
+                )
 
             session.delete(pelicula)
             session.commit()
 
-            return True
+            return Resultado(
+                True,
+                EXITO_ELIMINAR_PELICULA,
+            )
 
     except Exception:
-        return None
+        return Resultado(
+            False,
+            ERROR_ELIMINAR_PELICULA,
+        )

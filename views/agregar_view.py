@@ -1,10 +1,6 @@
 import flet as ft
 
-from services.pelicula_service import (
-    actualizar_pelicula,
-    crear_pelicula,
-)
-
+from services.pelicula_service import actualizar_pelicula, crear_pelicula
 
 def mostrar_agregar(page, contenedor, volver, pelicula=None):
     modo_editar = pelicula is not None
@@ -31,9 +27,7 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
         value=str(pelicula.puntuacion) if modo_editar else "",
     )
 
-    mensaje = ft.Text(
-        size=16,
-    )
+    mensaje = ft.Text(size=16)
 
     boton_guardar = ft.Button(
         "Guardar cambios" if modo_editar else "Guardar",
@@ -58,16 +52,16 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
             )
 
             puntuacion_valida = (
-                1 <= valor <= 10
+                    1 <= valor <= 10
             )
 
         except ValueError:
             puntuacion_valida = False
 
         return (
-            titulo_valido
-            and director_valido
-            and puntuacion_valida
+                titulo_valido
+                and director_valido
+                and puntuacion_valida
         )
 
     def validar_formulario(e=None):
@@ -127,9 +121,9 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
                 puntuacion_numero,
             )
 
-        if resultado is None:
+        if not resultado.exito:
             mensaje.value = (
-                "❌ No se pudo guardar la película."
+                f"❌ {resultado.mensaje}"
             )
 
             boton_guardar.disabled = False
@@ -201,17 +195,12 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
 
             mensaje,
         ],
-
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-
         alignment=ft.MainAxisAlignment.CENTER,
-
         expand=True,
-
         scroll=ft.ScrollMode.AUTO,
     )
 
     contenedor.content = formulario
 
     validar_formulario()
-    

@@ -4,7 +4,7 @@ from services.pelicula_service import (
     buscar_por_titulo,
     obtener_todos,
 )
-
+from utils.mensajes import MENSAJE_SIN_RESULTADOS
 
 def crear_contenido_home(
     page,
@@ -12,14 +12,54 @@ def crear_contenido_home(
     eliminar,
     actualizar,
 ):
-    peliculas = obtener_todos()
+    resultado = obtener_todos()
+
+    if not resultado.exito:
+        return crear_error_conexion(
+            resultado.mensaje,
+            actualizar,
+        )
 
     return crear_interfaz(
         page,
-        peliculas,
+        resultado.datos,
         editar,
         eliminar,
         actualizar,
+    )
+
+
+def crear_error_conexion(
+    mensaje,
+    actualizar,
+):
+    return ft.Container(
+        content=ft.Column(
+            controls=[
+                ft.Icon(
+                    ft.Icons.ERROR_OUTLINE,
+                    size=60,
+                ),
+                ft.Text(
+                    mensaje,
+                    size=20,
+                    weight=ft.FontWeight.BOLD,
+                ),
+                ft.Text(
+                    "Verificá la conexión con la base de datos.",
+                    size=16,
+                ),
+                ft.Button(
+                    "Reintentar",
+                    icon=ft.Icons.REFRESH,
+                    on_click=actualizar,
+                ),
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            alignment=ft.MainAxisAlignment.CENTER,
+        ),
+        alignment=ft.Alignment.CENTER,
+        expand=True,
     )
 
 
@@ -34,26 +74,42 @@ def crear_interfaz(
         texto = campo_busqueda.value.strip()
 
         if texto:
-            resultados = buscar_por_titulo(texto)
+            resultado = buscar_por_titulo(
+                texto
+            )
         else:
-            resultados = obtener_todos()
+            resultado = obtener_todos()
 
-        contenedor_tabla.content = crear_tabla(
-            resultados,
-            editar,
-            eliminar,
-        )
+        if not resultado.exito:
+            contenedor_tabla.content = crear_error_conexion(
+                resultado.mensaje,
+                actualizar,
+            )
+        else:
+            contenedor_tabla.content = crear_tabla(
+                resultado.datos,
+                editar,
+                eliminar,
+            )
 
         page.update()
 
     def limpiar_busqueda(e):
         campo_busqueda.value = ""
 
-        contenedor_tabla.content = crear_tabla(
-            obtener_todos(),
-            editar,
-            eliminar,
-        )
+        resultado = obtener_todos()
+
+        if not resultado.exito:
+            contenedor_tabla.content = crear_error_conexion(
+                resultado.mensaje,
+                actualizar,
+            )
+        else:
+            contenedor_tabla.content = crear_tabla(
+                resultado.datos,
+                editar,
+                eliminar,
+            )
 
         page.update()
 
@@ -150,7 +206,7 @@ def crear_tabla(
                         size=60,
                     ),
                     ft.Text(
-                        "No se encontraron películas.",
+                        MENSAJE_SIN_RESULTADOS,
                         size=20,
                         weight=ft.FontWeight.BOLD,
                     ),
