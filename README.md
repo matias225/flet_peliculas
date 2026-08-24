@@ -3,12 +3,9 @@
 pip install -r requirements.txt
 ```
 ## 2. Renombrar .env_template a .env y completar datos
-```
-DB_USER=
-DB_PASS=
-DB_HOST=
-DB_PORT=
-DB_NAME=
+```dotenv
+DATABASE_URL=mysql+pymysql://usuario:contraseña@localhost:port/nombre_base_datos
+DEBUG=true
 ```
 ## 3. Crear la base de datos en MySQL
 
@@ -36,4 +33,10 @@ Verificarlos con:
 SELECT * FROM peliculas;
 ```
 ## 7. Correr la aplicación
-`python app.py` o `flet app.py`
+```bash
+flet app.py
+```
+o
+```bash
+python app.py
+```

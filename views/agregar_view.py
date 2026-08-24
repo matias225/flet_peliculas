@@ -27,7 +27,13 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
         value=str(pelicula.puntuacion) if modo_editar else "",
     )
 
-    mensaje = ft.Text(size=16)
+    # Texto para mostrar errores de validación en el propio formulario
+    mensaje_error = ft.Text(
+        "",
+        visible=False,
+        size=14,
+        weight=ft.FontWeight.BOLD,
+    )
 
     boton_guardar = ft.Button(
         "Guardar cambios" if modo_editar else "Guardar",
@@ -35,76 +41,63 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
         disabled=True,
     )
 
-    def validar_datos():
-        titulo_valido = bool(
-            titulo.value.strip()
-        )
+    def limpiar_error():
+        mensaje_error.value = ""
+        mensaje_error.visible = False
 
-        director_valido = bool(
-            director.value.strip()
-        )
+    def mostrar_error(texto):
+        mensaje_error.value = f"⚠ {texto}"
+        mensaje_error.visible = True
+        page.update()
+
+    def validar_datos():
+        titulo_valido = bool(titulo.value.strip())
+        director_valido = bool(director.value.strip())
 
         puntuacion_valida = False
-
         try:
-            valor = int(
-                puntuacion.value.strip()
-            )
-
-            puntuacion_valida = (
-                    1 <= valor <= 10
-            )
-
+            valor = int(puntuacion.value.strip())
+            puntuacion_valida = 1 <= valor <= 10
         except ValueError:
             puntuacion_valida = False
 
-        return (
-                titulo_valido
-                and director_valido
-                and puntuacion_valida
+        return titulo_valido and director_valido and puntuacion_valida
+
+    def cambio_campo(e):
+        # Cada vez que el usuario toca un campo:
+        # 1) se limpia el error viejo (si había)
+        # 2) se recalcula si el botón Guardar debe estar habilitado
+        #    (solo mira que los campos NO estén vacíos, no valida rangos)
+        limpiar_error()
+
+        completo = (
+            titulo.value.strip()
+            and director.value.strip()
+            and puntuacion.value.strip()
         )
 
-    def validar_formulario(e=None):
-        boton_guardar.disabled = not validar_datos()
-
-        if mensaje.value:
-            mensaje.value = ""
-
+        boton_guardar.disabled = not completo
         page.update()
 
-    titulo.on_change = validar_formulario
-    director.on_change = validar_formulario
-    puntuacion.on_change = validar_formulario
+    titulo.on_change = cambio_campo
+    director.on_change = cambio_campo
+    puntuacion.on_change = cambio_campo
 
     def guardar(e):
         if not validar_datos():
-            mensaje.value = (
-                "⚠️ Completá correctamente todos los campos."
-            )
-
-            page.update()
+            mostrar_error("Completá correctamente todos los campos.")
             return
 
         boton_guardar.disabled = True
-
-        mensaje.value = "Guardando..."
-
+        limpiar_error()
         page.update()
 
         try:
-            puntuacion_numero = int(
-                puntuacion.value.strip()
-            )
-
+            puntuacion_numero = int(puntuacion.value.strip())
         except ValueError:
-            mensaje.value = (
-                "⚠️ La puntuación debe ser un número."
-            )
-
+            mostrar_error("La puntuación debe ser un número.")
             boton_guardar.disabled = False
-
             page.update()
-
             return
 
         if modo_editar:
@@ -122,25 +115,15 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
             )
 
         if not resultado.exito:
-            mensaje.value = (
-                f"❌ {resultado.mensaje}"
-            )
-
+            mostrar_error(resultado.mensaje)
             boton_guardar.disabled = False
-
             page.update()
-
             return
 
         if modo_editar:
-            volver(
-                "Película actualizada correctamente."
-            )
-
+            volver("Película actualizada correctamente.")
         else:
-            volver(
-                "Película guardada correctamente."
-            )
+            volver("Película guardada correctamente.")
 
     boton_guardar.on_click = guardar
 
@@ -154,46 +137,32 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
     )
 
     botones = ft.Row(
-        controls=[
-            boton_guardar,
-            boton_cancelar,
-        ],
+        controls=[boton_guardar, boton_cancelar],
         alignment=ft.MainAxisAlignment.CENTER,
     )
 
     formulario = ft.Column(
         controls=[
             ft.Icon(
-                ft.Icons.EDIT
-                if modo_editar
-                else ft.Icons.MOVIE,
+                ft.Icons.EDIT if modo_editar else ft.Icons.MOVIE,
                 size=70,
             ),
-
             ft.Text(
-                "Editar Película"
-                if modo_editar
-                else "Agregar Película",
+                "Editar Película" if modo_editar else "Agregar Película",
                 size=30,
                 weight=ft.FontWeight.BOLD,
             ),
-
             ft.Text(
                 "Modificá los datos de la película."
                 if modo_editar
                 else "Completá los datos para registrar una película.",
                 size=16,
             ),
-
             titulo,
-
             director,
-
             puntuacion,
-
+            mensaje_error,
             botones,
-
-            mensaje,
         ],
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
         alignment=ft.MainAxisAlignment.CENTER,
@@ -203,4 +172,8 @@ def mostrar_agregar(page, contenedor, volver, pelicula=None):
 
     contenedor.content = formulario
 
-    validar_formulario()
+    # Estado inicial: botón deshabilitado si falta algún campo
+    boton_guardar.disabled = not (
+        titulo.value.strip() and director.value.strip() and puntuacion.value.strip()
+    )
+    page.update()
