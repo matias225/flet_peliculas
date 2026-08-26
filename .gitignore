@@ -1,7 +1,10 @@
 
 .venv/
+build/
+dist/
 *.xml
 .idea/
 *.iml
 .env
 *.pyc
+*.spec
